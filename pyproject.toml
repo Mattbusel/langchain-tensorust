@@ -1,0 +1,110 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "langchain-tensorust"
+version = "0.1.0"
+description = "LangChain tools for the Tensorust Ontology: who owns or controls US companies and homes, private credit loan marks, contractor credit, OFAC and banned-vendor screens, from public records."
+readme = { content-type = "text/markdown", text = """
+# langchain-tensorust
+
+LangChain tools for the [Tensorust Ontology](https://tensorust.com): ownership, private
+credit and compliance lookups built from US public records (SEC subsidiary lists and BDC
+schedules of investments, state business registries, county property rolls, FCC, federal
+awards, OFAC, the CMS Federal IDR file).
+
+```bash
+pip install -U langchain-tensorust
+```
+
+```python
+from langchain.agents import create_agent
+from langchain_tensorust import TensorustToolkit
+
+agent = create_agent("anthropic:claude-sonnet-4-6", tools=TensorustToolkit().get_tools())
+agent.invoke({"messages": [("user", "Who controls Invitation Homes, and what do lenders mark Pluralsight's loan at?")]})
+```
+
+| Tool | Answers |
+|---|---|
+| `TensorustLookupOrganization` | Who owns or controls a company: parent, control group, subsidiaries, homes, FCC licenses, awards, rules that apply |
+| `TensorustWhoOwnsHome` | Owner of record of a US single-family home and its parent control group |
+| `TensorustLenderMarks` | What each BDC lender marks a private company's first-lien loan at, and the spread |
+| `TensorustContractorCredit` | Credit health of a federal contractor: obligations, lender marks, headcount trend |
+| `TensorustSanctionsScreen` | OFAC plus DoD 1260H, Section 889, FCC Covered List, UFLPA and BIOSECURE screen |
+| `TensorustIDROffer` | No Surprises Act arbitration outcomes for a CPT code, payer and state |
+| `TensorustDatasetSearch` | Search 145 entity-level datasets built from public records |
+
+No key is needed: every tool answers with a free preview. Set `TENSORUST_API_KEY` to a
+`tdk_...` key for full records. `await TensorustToolkit().aget_mcp_tools()` (with the `mcp`
+extra) loads every tool on the Tensorust MCP server, about 40.
+
+Docs: https://github.com/Mattbusel/langchain-tensorust/blob/main/docs/index.md
+""" }
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Matthew Busel" }]
+keywords = ["langchain", "tools", "agents", "ownership", "kyb", "private-credit", "sanctions", "ofac", "mcp"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+dependencies = [
+    "langchain-core>=1.0,<2",
+    "httpx>=0.27,<1",
+    "pydantic>=2.7,<3",
+]
+
+[project.optional-dependencies]
+mcp = ["langchain-mcp-adapters>=0.1"]
+
+[project.urls]
+Homepage = "https://github.com/Mattbusel/langchain-tensorust"
+Documentation = "https://github.com/Mattbusel/langchain-tensorust/blob/main/docs/index.md"
+Changelog = "https://github.com/Mattbusel/langchain-tensorust/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Mattbusel/langchain-tensorust/issues"
+
+[dependency-groups]
+test = [
+    "pytest>=8",
+    "pytest-asyncio>=0.23",
+    "langchain-tests>=1.0",
+    "langchain-mcp-adapters>=0.1",
+    "langchain>=1.0",
+]
+lint = ["ruff>=0.6", "mypy>=1.10"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["langchain_tensorust"]
+
+[tool.hatch.build.targets.sdist]
+include = ["langchain_tensorust", "tests", "docs", "examples", "CHANGELOG.md", "LICENSE", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests/unit_tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "T201"]
+
+[tool.ruff.lint.per-file-ignores]
+"examples/*" = ["T201"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+ignore_missing_imports = true
