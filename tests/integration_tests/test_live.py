@@ -60,3 +60,32 @@ async def test_mcp_tools_load() -> None:
     tools = await TensorustToolkit().aget_mcp_tools()
     names = {t.name for t in tools}
     assert {"lookup_organization", "lender_marks", "who_owns_home"} <= names
+
+
+# qstate (https://qstate.tensorust.com): free calls only; no payment is made.
+
+
+def _sample_receipt() -> dict[str, Any]:
+    import httpx
+
+    response = httpx.get("https://qstate.tensorust.com/samples/single-receipt.json", timeout=30)
+    response.raise_for_status()
+    data: dict[str, Any] = response.json()
+    return data
+
+
+def test_qstate_verify_live() -> None:
+    from langchain_tensorust import QstateVerifyReceipt
+
+    receipt = _sample_receipt()
+    assert json.loads(QstateVerifyReceipt().invoke({"receipt": receipt}))["valid"] is True
+    tampered = {**receipt, "hash": "00" * 32}
+    assert json.loads(QstateVerifyReceipt().invoke({"receipt": tampered}))["valid"] is False
+
+
+def test_qstate_notarize_without_wallet_reports_price_live(monkeypatch: pytest.MonkeyPatch) -> None:
+    from langchain_tensorust import QstateNotarize
+
+    monkeypatch.delenv("QSTATE_WALLET_PRIVATE_KEY", raising=False)
+    out = QstateNotarize().invoke({"text": "langchain-tensorust live test"})
+    assert "costs 0.01 USDC on Base" in out

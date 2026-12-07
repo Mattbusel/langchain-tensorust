@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 (2026-12-07)
+
+- qstate tools (https://qstate.tensorust.com): `QstateNotarize` and `QstateNotarizeBatch`
+  (post-quantum notary receipts signed with ML-DSA-87 + SLH-DSA, 0.01 / 0.10 USDC on Base per
+  call, paid over x402), `QstateVerifyReceipt`, `QstateSwapQuote` (unsigned swap transactions,
+  0.85% integrator fee in the quote) and `QstateSwapReceipt` (free). `QstateToolkit` returns them
+  sharing one `QstateClient`.
+- Paid calls pay only the `exact` scheme in USDC on Base, up to `max_payment_usdc` per call
+  (default 0.10, at most 1.00), from `wallet_private_key` or `QSTATE_WALLET_PRIVATE_KEY`; with no
+  wallet the tool returns the price. Text is hashed locally; only the hash is sent. Redirects are
+  not followed.
+- New extra `qstate` (`x402[evm]`), needed only for paying.
+
 ## 0.1.0 (2026-11-15)
 
 First release.

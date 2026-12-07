@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "langchain-tensorust"
-version = "0.1.0"
-description = "LangChain tools for the Tensorust Ontology: who owns or controls US companies and homes, private credit loan marks, contractor credit, OFAC and banned-vendor screens, from public records."
+version = "0.2.0"
+description = "LangChain tools for the Tensorust Ontology (who owns or controls US companies and homes, private credit loan marks, OFAC and banned-vendor screens) and qstate (post-quantum notary receipts and swap quotes)."
 readme = { content-type = "text/markdown", text = """
 # langchain-tensorust
 
@@ -46,7 +46,7 @@ requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Matthew Busel" }]
-keywords = ["langchain", "tools", "agents", "ownership", "kyb", "private-credit", "sanctions", "ofac", "mcp"]
+keywords = ["langchain", "tools", "agents", "ownership", "kyb", "private-credit", "sanctions", "ofac", "mcp", "post-quantum", "notary", "x402", "swap"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
@@ -66,6 +66,7 @@ dependencies = [
 
 [project.optional-dependencies]
 mcp = ["langchain-mcp-adapters>=0.1"]
+qstate = ["x402[evm]>=2.30"]
 
 [project.urls]
 Homepage = "https://github.com/Mattbusel/langchain-tensorust"

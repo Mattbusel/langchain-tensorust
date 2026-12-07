@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install -e . pytest pytest-asyncio langchain-tests langchain-mcp-adapters langchain
+      - run: python -m pip install -e ".[qstate]" pytest pytest-asyncio langchain-tests langchain-mcp-adapters langchain
       - name: unit tests (no network)
         run: python -m pytest tests/unit_tests -q
 
@@ -34,7 +34,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: python -m pip install -e ".[mcp]" ruff==0.17.5 mypy
+      - run: python -m pip install -e ".[mcp,qstate]" ruff==0.17.5 mypy
       - run: ruff format --check .
       - run: ruff check .
       - run: mypy langchain_tensorust
@@ -46,6 +46,6 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: python -m pip install -e ".[mcp]" pytest pytest-asyncio langchain-tests
+      - run: python -m pip install -e ".[mcp,qstate]" pytest pytest-asyncio langchain-tests
       - name: integration tests against the public endpoint (keyless)
         run: python -m pytest tests/integration_tests -q

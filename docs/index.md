@@ -9,7 +9,8 @@ Federal IDR public use file. The data comes from the [Tensorust Ontology](https:
 
 | Class | Package | Serializable | JS support | Version |
 |---|---|---|---|---|
-| `TensorustToolkit` | `langchain-tensorust` | no | no | 0.1.0 |
+| `TensorustToolkit` | `langchain-tensorust` | no | no | 0.2.0 |
+| `QstateToolkit` | `langchain-tensorust[qstate]` | no | no | 0.2.0 |
 
 ### Tools
 
@@ -106,8 +107,51 @@ tools = asyncio.run(TensorustToolkit().aget_mcp_tools())
 `toolkit.mcp_connection()` returns the connection dict if you already run a
 `MultiServerMCPClient` with other servers.
 
+## qstate: post-quantum notary receipts and swap quotes
+
+`QstateToolkit` (new in 0.2.0) puts [qstate](https://qstate.tensorust.com) in an agent: receipts
+that prove data existed unchanged at a given time, signed with ML-DSA-87 (FIPS 204) **and**
+SLH-DSA-SHAKE-256f (FIPS 205) by the open-source [qstate](https://github.com/Mattbusel/qstate)
+crate (checked against NIST ACVP vectors, fuzzed in CI), plus non-custodial swap quotes.
+
+| Tool | What it does | Price |
+|---|---|---|
+| `QstateNotarize` | Receipt for text (hashed locally with SHA-256) or a hex hash, with an optional context label | 0.01 USDC on Base |
+| `QstateNotarizeBatch` | One receipt for up to 1,000 texts or hashes over their RFC 9162 Merkle root, with an inclusion proof per item | 0.10 USDC on Base |
+| `QstateVerifyReceipt` | Checks both signatures of a receipt and, for a batch item, its proof | free |
+| `QstateSwapQuote` | Best-price quote and an unsigned transaction for the taker's own wallet (0x, KyberSwap, Velora, CoW, Jupiter, Relay, LI.FI, deBridge, THORChain; EVM, Solana, cross-chain incl. BTC) | free; the quote includes Tensorust's 0.85% integrator fee, itemised |
+| `QstateSwapReceipt` | Receipt of a swap after the taker sent it, read from the chain | free |
+
+```bash
+pip install -U "langchain-tensorust[qstate]"
+export QSTATE_WALLET_PRIVATE_KEY="0x..."  # only for the two notarize tools
+```
+
+The notarize tools pay over [x402](https://x402.org): the API answers 402 with its terms and
+the client signs one USDC transfer authorization on Base (no ETH needed) for that call. It pays
+only the `exact` scheme in USDC on Base and only up to `max_payment_usdc` (default 0.10, at most
+1.00); without a wallet it returns the price instead of paying. Use a dedicated wallet holding a
+few dollars of USDC.
+
+```python
+from langchain.agents import create_agent
+from langchain_tensorust import QstateClient, QstateToolkit
+
+client = QstateClient(max_payment_usdc="0.10")  # wallet from QSTATE_WALLET_PRIVATE_KEY
+agent = create_agent("anthropic:claude-sonnet-4-6", tools=QstateToolkit(client=client).get_tools())
+agent.invoke(
+    {"messages": [("user", "Notarize the text 'Q3 board minutes, final' as minutes-q3.pdf.")]}
+)
+```
+
+Keep receipts exactly as issued. `QstateVerifyReceipt` (or `POST https://qstate.tensorust.com/api/verify`)
+checks them later; the qstate crate verifies them offline against the key at
+https://qstate.tensorust.com/api/key. Swap quotes never move funds: the taker signs the returned
+transaction with their own wallet, and sanctioned wallets are refused.
+
 ## API reference
 
 - `TensorustAPIWrapper(api_key=None, base_url=None, timeout=30.0)`: the client. `call(tool, arguments)` / `acall(...)` call any remote tool by name.
 - `TensorustToolkit(api_wrapper=..., include=None)`: `get_tools()`, `aget_mcp_tools()`, `mcp_connection()`.
+- `QstateClient(wallet_private_key=None, max_payment_usdc=0.10, base_url=..., timeout=60.0)`: the qstate client; `QstateToolkit(client=...)`: `get_tools()`.
 - Source: https://github.com/Mattbusel/langchain-tensorust (MIT).
