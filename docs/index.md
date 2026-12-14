@@ -149,6 +149,37 @@ checks them later; the qstate crate verifies them offline against the key at
 https://qstate.tensorust.com/api/key. Swap quotes never move funds: the taker signs the returned
 transaction with their own wallet, and sanctioned wallets are refused.
 
+## Tensorust paid APIs
+
+`TensorustApiToolkit` exposes the Tensorust paid APIs through the `tensorust` SDK. Set the key for each
+product you use (`TENSORUST_FEED_API_KEY`, `TENSORUST_PRICES_API_KEY`, `TENSORUST_UAS_API_KEY`,
+`TENSORUST_SBOM_API_KEY`, `TENSORUST_BUDGET_API_KEY`, `TENSORUST_SCOUT_API_KEY`, or `TENSORUST_API_KEY`).
+
+```python
+from langchain.agents import create_agent
+from langchain_tensorust import TensorustApiToolkit
+
+tools = TensorustApiToolkit(products=["feed", "prices"]).get_tools()
+agent = create_agent("anthropic:claude-sonnet-4-6", tools=tools)
+agent.invoke(
+    {
+        "messages": [
+            (
+                "user",
+                "Is Hikvision on a US restricted list, and what does gpt-4o cost per 1M tokens?",
+            )
+        ]
+    }
+)
+```
+
+| Tool | Product | Key |
+|---|---|---|
+| `tensorust_screen_restricted_party`, `tensorust_screen_restricted_parties_batch`, `tensorust_restricted_party_exposure`, `tensorust_restricted_party_as_of` | Restricted parties | [get a key](https://tensorust.com/restricted-parties?channel=agents) |
+| `tensorust_llm_price`, `tensorust_llm_price_search`, `tensorust_llm_price_changes` | llm-prices Pro | [get a key](https://prices.tensorust.com/checkout?plan=pro&interval=month&channel=agents) |
+| `tensorust_uas_airspace_check`, `tensorust_uas_remote_id_analyze` | UAS Pro | [get a key](https://uas.tensorust.com/api/checkout?plan=pro&channel=agents) |
+| `tensorust_sbom_verify_receipt` (no key), `tensorust_budget_check`, `tensorust_scout_before` | Tensorust Pro | [SBOM](https://sbom.tensorust.com/api/checkout?product=sbom&plan=pro&channel=agents) |
+
 ## API reference
 
 - `TensorustAPIWrapper(api_key=None, base_url=None, timeout=30.0)`: the client. `call(tool, arguments)` / `acall(...)` call any remote tool by name.

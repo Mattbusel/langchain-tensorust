@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 (2026-12-14)
+
+- `TensorustApiToolkit`: the Tensorust paid APIs as LangChain tools, built on the `tensorust` SDK (now a
+  dependency, >=0.2.0): restricted-party screen, batch screen, ownership exposure and as-of evidence
+  (https://feed.tensorust.com), LLM API price, search and changes (https://prices.tensorust.com), drone airspace
+  check and Remote ID analysis (https://uas.tensorust.com), SBOM receipt verification, LLM budget check and Scout
+  (https://sbom.tensorust.com/openapi.json). Filter with `products=` or `names=`; a missing key comes back as
+  data with a link to get one.
+
 ## 0.2.0 (2026-12-07)
 
 - qstate tools (https://qstate.tensorust.com): `QstateNotarize` and `QstateNotarizeBatch`
