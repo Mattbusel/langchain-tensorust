@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 (2026-12-14)
+
+- `TensorustApiToolkit` adds the Spend Router tools `tensorust_route_model` (cheapest model predicted to hold
+  quality, with gateway ids) and `tensorust_check_grounding` (unsupported numbers and names in an answer);
+  `products=["router"]` selects them. Requires `tensorust>=0.2.2`.
+
 ## 0.3.0 (2026-12-14)
 
 - `TensorustApiToolkit`: the Tensorust paid APIs as LangChain tools, built on the `tensorust` SDK (now a

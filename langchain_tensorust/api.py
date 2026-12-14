@@ -1,11 +1,11 @@
 """Tensorust paid APIs as LangChain tools.
 
 Restricted-party screening, LLM API prices, drone airspace and Remote ID analysis, SBOM receipt
-verification, LLM budgets and Scout, with the ``tensorust`` SDK underneath.
+verification, LLM budgets, Scout and the LLM spend router, with the ``tensorust`` SDK underneath.
 
 Keys come from ``TENSORUST_FEED_API_KEY``, ``TENSORUST_PRICES_API_KEY``, ``TENSORUST_UAS_API_KEY``,
 ``TENSORUST_SBOM_API_KEY``, ``TENSORUST_BUDGET_API_KEY``, ``TENSORUST_SCOUT_API_KEY`` (or
-``TENSORUST_API_KEY``). A tool whose key is missing returns the error and a link to get one.
+``TENSORUST_API_KEY``) and ``TENSORUST_ROUTER_API_KEY`` (routing and grounding run as a demo without it). A tool whose key is missing returns the error and a link to get one.
 """
 
 from __future__ import annotations
@@ -28,6 +28,8 @@ API_TOOL_NAMES = (
     "tensorust_sbom_verify_receipt",
     "tensorust_budget_check",
     "tensorust_scout_before",
+    "tensorust_route_model",
+    "tensorust_check_grounding",
 )
 
 
@@ -45,7 +47,7 @@ class TensorustApiToolkit(BaseToolkit):
             tools = TensorustApiToolkit(products=["feed", "prices"]).get_tools()
 
     Products: ``feed`` (restricted parties), ``prices`` (llm-prices Pro), ``uas`` (UAS Pro),
-    ``sbom``, ``budget``, ``scout``.
+    ``sbom``, ``budget``, ``scout``, ``router`` (Spend Router: model routing and grounding checks).
     """
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
