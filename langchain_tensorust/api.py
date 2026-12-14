@@ -5,7 +5,8 @@ verification, LLM budgets, Scout and the LLM spend router, with the ``tensorust`
 
 Keys come from ``TENSORUST_FEED_API_KEY``, ``TENSORUST_PRICES_API_KEY``, ``TENSORUST_UAS_API_KEY``,
 ``TENSORUST_SBOM_API_KEY``, ``TENSORUST_BUDGET_API_KEY``, ``TENSORUST_SCOUT_API_KEY`` (or
-``TENSORUST_API_KEY``) and ``TENSORUST_ROUTER_API_KEY`` (routing and grounding run as a demo without it). A tool whose key is missing returns the error and a link to get one.
+``TENSORUST_API_KEY``) and ``TENSORUST_ROUTER_API_KEY`` (routing and grounding run as a demo
+without it). A tool whose key is missing returns the error and a link to get one.
 """
 
 from __future__ import annotations
